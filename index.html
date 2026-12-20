@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrimeQK NumberScore Viewer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elevated: #162033;
+      --bg-panel: #111b2e;
+      --border: #263449;
+      --border-strong: #3b4f6e;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --felt: #13352b;
+      --felt-2: #0f2a22;
+      --felt-border: #235947;
+      --felt-rr: #35163a;
+      --felt-rr-2: #240f28;
+      --felt-rr-border: #7e338c;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.18);
+      --card-bg: #f8fafc;
+      --card-text: #0f172a;
+      --card-border: #cbd5e1;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* ヘッダー */
+    .header {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #04121b;
+      font-weight: 900;
+      font-size: 13.5px;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge.mono {
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .badge.gold {
+      background: var(--gold-soft);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .badge.purple {
+      background: var(--purple-soft);
+      border-color: rgba(192, 132, 252, 0.55);
+      color: #e9d5ff;
+    }
+
+    .badge.danger {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .badge.success {
+      background: var(--success-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1e2d45;
+      border-color: var(--accent);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn.icon {
+      padding: 6px 10px;
+      min-width: 34px;
+    }
+
+    .file-label {
+      cursor: pointer;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* エラーバナー */
+    .error-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* メイングリッド */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+      gap: 10px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* 盤面エリア */
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .event-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 12px;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+
+    .event-main {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .event-desc {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-raw {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      max-width: 40%;
+      white-space: nowrap;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    /* テーブル（フェルト調） */
+    .table-surface {
+      background: radial-gradient(ellipse at 50% 35%, var(--felt) 0%, var(--felt-2) 100%);
+      border: 2px solid var(--felt-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.35), var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .table-surface.is-rr {
+      background: radial-gradient(ellipse at 50% 35%, var(--felt-rr) 0%, var(--felt-rr-2) 100%);
+      border-color: var(--felt-rr-border);
+      box-shadow: inset 0 2px 28px rgba(192, 132, 252, 0.18), 0 0 0 1px rgba(192, 132, 252, 0.28), var(--shadow);
+    }
+
+    .table-row-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    .zone {
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      padding: 9px 10px;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .zone-num {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    .zone-factor {
+      flex: 0 0 auto;
+    }
+
+    .zone-players {
+      flex: 0 0 auto;
+      max-height: 46%;
+      overflow-y: auto;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex: 0 0 auto;
+    }
+
+    .zone-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zone-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 数場 */
+    .num-field-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .top-number-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      flex: 0 0 auto;
+    }
+
+    .zone-num .top-number-box {
+      justify-content: center;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .zone-factor .top-number-box {
+      justify-content: center;
+      min-height: 54px;
+      max-height: 110px;
+      padding: 6px 10px;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .top-number-value-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-number-value {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
+      word-break: break-all;
+      line-height: 1.15;
+    }
+
+    .top-number-value.is-inf {
+      color: #fde047;
+    }
+
+    .top-number-value.is-gc {
+      color: #fbbf24;
+    }
+
+    .top-number-value.is-rr {
+      color: #e9d5ff;
+    }
+
+    .top-number-value.empty {
+      color: var(--text-dim);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stack-history {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .stack-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .stack-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .stack-rank {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      width: 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .stack-num {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    /* トランプカード */
+    .card-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .card {
+      width: 31px;
+      height: 43px;
+      border-radius: 6px;
+      background: var(--card-bg);
+      color: var(--card-text);
+      border: 1.5px solid var(--card-border);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .card.sm {
+      width: 24px;
+      height: 32px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    .card .card-label {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .card.sm .card-label {
+      font-size: 11.5px;
+    }
+
+    .card .card-sub {
+      font-size: 8.5px;
+      line-height: 1;
+      color: #475569;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .card.sm .card-sub {
+      display: none;
+    }
+
+    /* ランク別カラーヒント */
+    .card.is-face {
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    .card.is-joker {
+      border-color: #9333ea;
+      color: #7e22ce;
+    }
+
+    .card.is-added {
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 2px #34d399, 0 6px 14px rgba(52, 211, 153, 0.35);
+    }
+
+    .card-empty {
+      color: var(--text-dim);
+      font-size: 12.5px;
+      font-style: italic;
+    }
+
+    .factor-op {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: #e2e8f0;
+      padding: 0 2px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .factor-op.is-pow {
+      align-self: flex-start;
+      margin-top: 4px;
+      font-size: 16px;
+      color: #fde68a;
+    }
+
+    /* プレイヤーエリア */
+    .players-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .player-card {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .player-card.is-current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4), 0 6px 20px rgba(14, 165, 233, 0.18);
+    }
+
+    .player-card.is-pass {
+      opacity: 0.78;
+      border-style: dashed;
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .player-card.is-win {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45), 0 6px 20px rgba(251, 191, 36, 0.2);
+    }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .player-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+    }
+
+    .player-card.is-current .player-avatar {
+      background: #0284c7;
+      border-color: #7dd3fc;
+    }
+
+    .player-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* 山札ゾーン */
+    .deck-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .deck-dist {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .dist-cell {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 2px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-family: var(--mono);
+    }
+
+    .dist-cell.zero {
+      opacity: 0.35;
+    }
+
+    .dist-rank {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dist-count {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .dist-cell.is-joker .dist-rank {
+      color: #c084fc;
+    }
+
+    .dist-pips {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      height: 5px;
+      align-items: center;
+    }
+
+    .pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #1e293b;
+    }
+
+    .pip.on {
+      background: var(--accent);
+    }
+
+    .dist-cell.is-joker .pip.on {
+      background: #a855f7;
+    }
+
+    /* サイドパネル */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .panel-controls {
+      flex: 0 0 auto;
+    }
+
+    .panel-history {
+      flex: 1.2 1 0;
+      overflow: hidden;
+    }
+
+    .panel-editor {
+      flex: 1 1 0;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* 再生コントロール */
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .controls-row .btn.ctrl-btn {
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 2px 5px;
+      min-width: 0;
+    }
+
+    .ctrl-icon {
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .ctrl-btn.turn-btn .ctrl-icon {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7dd3fc;
+    }
+
+    .ctrl-btn.turn-btn:disabled .ctrl-icon {
+      color: var(--text-dim);
+    }
+
+    .ctrl-key {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--text-muted);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scrubber-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .step-counter {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* ステップ一覧 */
+    .step-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 4px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 30px 44px 1fr;
+      gap: 6px;
+      align-items: center;
+      text-align: left;
+      width: 100%;
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: var(--bg-panel);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11.5px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .step-item:hover {
+      background: #1a2740;
+      border-color: var(--border-strong);
+    }
+
+    .step-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #f0f9ff;
+    }
+
+    .step-idx {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .step-ts {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .step-summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #cbd5e1;
+    }
+
+    .step-item.active .step-summary {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* タブ */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--bg-panel);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    textarea.kifu-input {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      resize: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    textarea.kifu-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    pre.inspector {
+      margin: 0;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      border: 3px dashed var(--accent);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      font-size: 20px;
+      font-weight: 700;
+      color: #7dd3fc;
+      pointer-events: none;
+    }
+
+    .drop-overlay.visible {
+      display: grid;
+    }
+
+    /* 狭い画面（非PC幅）でのみ縦スクロールへフォールバック */
+    @media (max-width: 1024px) {
+      .app {
+        height: auto;
+        overflow: visible;
+      }
+      .header {
+        flex-wrap: wrap;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .table-surface {
+        overflow: visible;
+      }
+      .num-field-body {
+        grid-template-columns: 1fr;
+      }
+      .zone-players {
+        max-height: none;
+      }
+      .step-list {
+        max-height: 260px;
+      }
+      textarea.kifu-input {
+        min-height: 180px;
+      }
+      pre.inspector {
+        max-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ヘッダー -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">PQ</div>
+        <div>
+          <h1>PrimeQK NumberScore Viewer(素数大富豪 数譜ビューア)</h1>
+        </div>
+      </div>
+
+      <div class="header-meta" id="headerMeta">
+        <span class="badge mono accent" id="badgeTurn">Turn 0 / Sec 0</span>
+        <span class="badge" id="badgePlayer">手番: -</span>
+        <span class="badge purple" id="badgeRR" style="display:none;">RR 革命中</span>
+        <span class="badge success" id="badgeCardTotal">計 54 枚 OK</span>
+      </div>
+
+      <div class="header-actions">
+        <label class="btn file-label" for="fileInput">ファイル読込</label>
+        <input id="fileInput" type="file" accept=".pqkens,.txt,text/plain" />
+        <button class="btn" id="btnToggleFormat" type="button" title="数値の3桁区切り表示を切替">数値区切り: OFF</button>
+      </div>
+    </header>
+
+    <div class="error-banner" id="errorBanner" role="alert"></div>
+
+    <main class="main-grid">
+      <!-- 盤面エリア -->
+      <section class="board-column">
+        <div class="event-bar">
+          <div class="event-main">
+            <span class="badge mono" id="eventTypeBadge">INIT</span>
+            <span class="event-desc" id="eventDesc">初期状態（デッキ54枚）</span>
+            <span class="badge gold" id="eventTagBadge" style="display:none;"></span>
+          </div>
+          <code class="event-raw" id="eventRaw" style="display:none;"></code>
+        </div>
+
+        <div class="table-surface" id="tableSurface">
+          <div class="table-row-top">
+            <!-- 数場 -->
+            <div class="zone zone-num">
+              <div class="zone-header">
+                <div class="zone-title">数場 (number_field)</div>
+                <div class="zone-count" id="numFieldCount">0 組 / 0 枚</div>
+              </div>
+
+              <div class="num-field-body">
+                <div class="top-number-box">
+                  <div class="top-number-value-row">
+                    <span style="font-size:11px; color:var(--text-muted); font-weight:600;">現在の場の数値</span>
+                    <span id="topNumberMeta" class="badge mono" style="display:none;"></span>
+                  </div>
+                  <div class="top-number-value empty" id="topNumberValue">場なし（空）</div>
+                  <div class="card-row" id="topNumberCards"></div>
+                </div>
+
+                <div class="stack-history" id="numberHistory"></div>
+              </div>
+            </div>
+
+            <!-- 素因数場 -->
+            <div class="zone zone-factor">
+              <div class="zone-header">
+                <div class="zone-title">素因数場 (factor_field)</div>
+                <div class="zone-count" id="factorFieldCount">0 枚</div>
+              </div>
+
+              <div class="top-number-box">
+                <div id="factorExprLabel" style="font-family:var(--mono); font-size:12px; color:#a7f3d0; display:none;"></div>
+                <div class="card-row" id="factorFieldCards">
+                  <span class="card-empty">カードなし</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- プレイヤー -->
+          <div class="zone zone-players">
+            <div class="zone-header">
+              <div class="zone-title">プレイヤー手札 (Players)</div>
+              <div class="zone-count" id="playersCount">0 人</div>
+            </div>
+            <div class="players-grid" id="playersGrid"></div>
+          </div>
+        </div>
+
+        <!-- 山札情報 -->
+        <div class="deck-panel">
+          <div class="zone-header" style="margin-bottom:0;">
+            <div class="zone-title">山札 (deck)</div>
+            <div class="zone-count" id="deckCount">残り 54 枚</div>
+          </div>
+          <div class="deck-dist" id="deckDist"></div>
+        </div>
+      </section>
+
+      <!-- サイドパネル -->
+      <aside class="side-column">
+        <!-- 再生コントロール -->
+        <section class="panel panel-controls">
+          <div class="panel-title">
+            <span>再生コントロール</span>
+            <span class="badge mono" id="cloneMethodBadge">structuredClone</span>
+          </div>
+
+          <div class="controls-row">
+            <button class="btn ctrl-btn" id="btnFirst" type="button" title="最初へ (Home)" aria-label="最初へ">
+              <span class="ctrl-icon">⏮</span>
+              <span class="ctrl-key">Home</span>
+            </button>
+            <button class="btn ctrl-btn turn-btn" id="btnPrevTurn" type="button" title="前のターン初め (Tn.0) へ戻る (Shift+←)" aria-label="前のターン初めへ戻る">
+              <span class="ctrl-icon">◀T</span>
+              <span class="ctrl-key">⇧←</span>
+            </button>
+            <button class="btn ctrl-btn" id="btnPrev" type="button" title="前へ (←)" aria-label="1ステップ前へ">
+              <span class="ctrl-icon">◀</span>
+              <span class="ctrl-key">←</span>
+            </button>
+            <button class="btn ctrl-btn" id="btnNext" type="button" title="次へ (→)" aria-label="1ステップ次へ">
+              <span class="ctrl-icon">▶</span>
+              <span class="ctrl-key">→</span>
+            </button>
+            <button class="btn ctrl-btn turn-btn" id="btnNextTurn" type="button" title="次のターン初め (Tn.0) へ進む (Shift+→)" aria-label="次のターン初めへ進む">
+              <span class="ctrl-icon">T▶</span>
+              <span class="ctrl-key">⇧→</span>
+            </button>
+            <button class="btn ctrl-btn" id="btnLast" type="button" title="最後へ (End)" aria-label="最後へ">
+              <span class="ctrl-icon">⏭</span>
+              <span class="ctrl-key">End</span>
+            </button>
+          </div>
+
+          <div class="scrubber-row">
+            <input id="stepSlider" type="range" min="0" max="0" value="0" aria-label="ステップ位置" />
+            <div class="step-counter" id="stepCounter">0 / 0</div>
+          </div>
+        </section>
+
+        <!-- ステップ一覧 -->
+        <section class="panel panel-history">
+          <div class="panel-title">
+            <span>スナップショット履歴</span>
+            <span class="zone-count" id="stepTotalCount">0 件</span>
+          </div>
+          <div class="step-list" id="stepList"></div>
+        </section>
+
+        <!-- 棋譜エディタ / 内部状態 -->
+        <section class="panel panel-editor">
+          <div class="tabs">
+            <button class="tab-btn active" type="button" data-tab="kifu">棋譜エディタ</button>
+            <button class="tab-btn" type="button" data-tab="state">Game 状態</button>
+          </div>
+
+          <div class="tab-pane active" id="pane-kifu">
+            <textarea class="kifu-input" id="kifuInput" spellcheck="false" aria-label="棋譜テキスト"></textarea>
+            <div class="editor-actions">
+              <button class="btn" id="btnResetSample" type="button">サンプルに戻す</button>
+              <button class="btn primary" id="btnParse" type="button">解析して反映</button>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="pane-state">
+            <pre class="inspector" id="stateInspector"></pre>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    // =========================================================
+    // pqkns.py 準拠定数・ユーティリティ
+    // =========================================================
+
+    /** ジョーカー単体出しを表す専用値（BigInt と共存できるよう文字列 "INF" を使用） */
+    const INF = "INF";
+
+    /** カードの並び順 */
+    const SORT_ORDER = "A23456789TJQKX";
+
+    /** 初期デッキ（54枚） */
+    const INITIAL_DECK_STR = "AAAA22223333444455556666777788889999TTTTJJJJQQQQKKKKXX";
+
+    /** 判定用 BigInt 定数 */
+    const GROTHENDIECK_NUM = 57n;
+    const RAMANUJAN_NUM = 1729n;
+
+    /** リポジトリ内の input.pqkens をデフォルトサンプルとして同梱 */
+    const SAMPLE_KIFU = [
+      "ア:S(AA2344689JK)",
+      "イ:S(25566789TKK)",
+      "ア:D(A),M(8642),P(25KX)",
+      "イ:D(Q),M(57)[GC]",
+      "イ:D(A),M(66A)",
+      "ア:D(3),M(864=2^5*3^3)",
+      "イ:M(KQK)",
+      "ア:D(7),M(KKJ)",
+      "イ:D(J),M(%)",
+      "ア:M(A729)[RR]",
+      "イ:[R],D(X),M(X259|X=A)",
+      "ア:[R],D(J),M(%)",
+      "イ:[R],D(5),M(J)",
+      "ア:[R],M(X)[IN]",
+      "ア:[R],M(AA4J)#"
+    ].join("\n");
+
+    const HAS_STRUCTURED_CLONE = typeof globalThis.structuredClone === "function";
+
+    /**
+     * JSON.stringify を使わずに BigInt を壊さずディープクローンするフォールバック関数
+     */
+    function fallbackDeepClone(value, seen = new WeakMap()) {
+      if (value === null || typeof value !== "object") {
+        // BigInt を含むプリミティブはそのまま返す
+        return value;
+      }
+      if (seen.has(value)) {
+        return seen.get(value);
+      }
+      if (Array.isArray(value)) {
+        const clonedArr = new Array(value.length);
+        seen.set(value, clonedArr);
+        for (let i = 0; i < value.length; i += 1) {
+          clonedArr[i] = fallbackDeepClone(value[i], seen);
+        }
+        return clonedArr;
+      }
+      if (value instanceof Date) {
+        return new Date(value.getTime());
+      }
+      if (value instanceof RegExp) {
+        return new RegExp(value.source, value.flags);
+      }
+      const proto = Object.getPrototypeOf(value);
+      const clonedObj = proto === null ? Object.create(null) : {};
+      seen.set(value, clonedObj);
+      for (const key of Object.keys(value)) {
+        clonedObj[key] = fallbackDeepClone(value[key], seen);
+      }
+      return clonedObj;
+    }
+
+    /**
+     * スナップショット用クローン（structuredClone 優先 + フォールバック）
+     */
+    function cloneSnapshot(gameState) {
+      if (HAS_STRUCTURED_CLONE) {
+        try {
+          return globalThis.structuredClone(gameState);
+        } catch (_err) {
+          // フォールバック処理へ
+        }
+      }
+      return fallbackDeepClone(gameState);
+    }
+
+    /**
+     * SORT_ORDER に従ってカード配列を昇順ソートする
+     */
+    function sortCards(cards) {
+      cards.sort((a, b) => {
+        const ia = SORT_ORDER.indexOf(a);
+        const ib = SORT_ORDER.indexOf(b);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+    }
+
+    /**
+     * カード文字列を BigInt または INF("INF") に変換する
+     */
+    function cards2number(cards, jokers) {
+      if (cards === "X") {
+        return INF;
+      }
+
+      let resolved = cards;
+      for (const joker of jokers) {
+        // String.prototype.replace の文字列第1引数は最初の1件のみ置換する（Python の replace(..., 1) と同一）
+        resolved = resolved.replace("X", joker);
+      }
+
+      const digits = resolved
+        .replaceAll("A", "1")
+        .replaceAll("T", "10")
+        .replaceAll("J", "11")
+        .replaceAll("Q", "12")
+        .replaceAll("K", "13");
+
+      if (!/^[0-9]+$/.test(digits)) {
+        throw new Error(`数値に変換できないカード列です: "${cards}" -> "${resolved}" -> "${digits}"`);
+      }
+
+      return BigInt(digits);
+    }
+
+    /**
+     * カードを src から dst へ移動する
+     */
+    function moveCards(cards, src, dst, contextLabel) {
+      // src と cards が同一配列の場合でも安全に処理できるようコピーを使う
+      const targets = Array.from(cards);
+      for (const card of targets) {
+        dst.push(card);
+      }
+      for (const card of targets) {
+        const idx = src.indexOf(card);
+        if (idx === -1) {
+          throw new Error(`カード "${card}" が移動元に存在しません（${contextLabel}）`);
+        }
+        src.splice(idx, 1);
+      }
+    }
+
+    /**
+     * カードを src から数場（先頭挿入）へ移動する
+     */
+    function moveCardsToNumFld(cards, src, dst, contextLabel) {
+      dst.unshift(Array.from(cards));
+      for (const card of cards) {
+        const idx = src.indexOf(card);
+        if (idx === -1) {
+          throw new Error(`カード "${card}" が手札に存在しません（${contextLabel}）`);
+        }
+        src.splice(idx, 1);
+      }
+    }
+
+    /**
+     * 数場のカードを dst へ戻す
+     */
+    function moveCardsFromNumFld(cardsList, src, dst, all = false) {
+      if (all) {
+        for (const group of cardsList) {
+          for (const card of group) {
+            dst.push(card);
+          }
+        }
+        while (src.length > 0) {
+          src.shift();
+        }
+      } else {
+        const top = cardsList[0];
+        if (!top) {
+          throw new Error("数場が空のためカードを取り出せません");
+        }
+        for (const card of top) {
+          dst.push(card);
+        }
+        src.shift();
+      }
+    }
+
+    /**
+     * BigInt / INF を安全に文字列化する（桁落ちなし）
+     */
+    function formatBoardNumber(value, useGrouping = false) {
+      if (value === INF) {
+        return "INF";
+      }
+      if (typeof value !== "bigint") {
+        return String(value);
+      }
+      const raw = value.toString(10);
+      if (!useGrouping) {
+        return raw;
+      }
+      return raw.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    /**
+     * Game スナップショットを JSON.stringify を使わずに整形文字列化する
+     */
+    function formatGameState(state) {
+      const formatValue = (val, indent = 0) => {
+        const pad = "  ".repeat(indent);
+        const padIn = "  ".repeat(indent + 1);
+        if (typeof val === "bigint") {
+          return `${val.toString(10)}n`;
+        }
+        if (typeof val === "string") {
+          return `"${val}"`;
+        }
+        if (typeof val === "boolean" || typeof val === "number" || val === null) {
+          return String(val);
+        }
+        if (Array.isArray(val)) {
+          if (val.length === 0) return "[]";
+          const allPrimitives = val.every(
+            (x) => typeof x !== "object" || x === null
+          );
+          if (allPrimitives && val.length <= 20) {
+            return `[${val.map((x) => formatValue(x, 0)).join(", ")}]`;
+          }
+          const lines = val.map((x) => `${padIn}${formatValue(x, indent + 1)}`);
+          return `[\n${lines.join(",\n")}\n${pad}]`;
+        }
+        if (typeof val === "object") {
+          const keys = Object.keys(val);
+          if (keys.length === 0) return "{}";
+          const lines = keys.map(
+            (k) => `${padIn}"${k}": ${formatValue(val[k], indent + 1)}`
+          );
+          return `{\n${lines.join(",\n")}\n${pad}}`;
+        }
+        return String(val);
+      };
+      return formatValue(state, 0);
+    }
+
+    /**
+     * 棋譜テキストを解析し、各ステップのスナップショットとメタデータを生成する
+     */
+    function parseKifu(kifuText) {
+      const score = [];
+      const metaList = [];
+
+      const Game = {
+        turn: 0,
+        section: 0,
+        current_player: "",
+        Players: {},
+        Tables: {
+          deck: Array.from(INITIAL_DECK_STR),
+          number_field: [],
+          number: [],
+          factor_field: [],
+          is_rr: false
+        }
+      };
+
+      let currentFactorExpr = "";
+
+      const pushSnapshot = (meta) => {
+        score.push(cloneSnapshot(Game));
+        metaList.push({ ...meta, factorExprRaw: currentFactorExpr });
+      };
+
+      // 初期状態
+      pushSnapshot({
+        type: "INIT",
+        summary: "初期状態（山札54枚）",
+        desc: "初期デッキ54枚が山札にセットされています。",
+        raw: "",
+        tag: "",
+        factorExpr: "",
+        addedCards: {}
+      });
+
+      const lines = kifuText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+
+      for (let lineIdx = 0; lineIdx < lines.length; lineIdx += 1) {
+        const lineNo = lineIdx + 1;
+        const line = lines[lineIdx].trim();
+        if (!line) continue;
+
+        const colonIdx = line.indexOf(":");
+        if (colonIdx === -1) {
+          throw new Error(`${lineNo}行目: "プレイヤー名:行動" の形式ではありません: ${line}`);
+        }
+
+        const playerName = line.slice(0, colonIdx).trim();
+        const playerAction = line.slice(colonIdx + 1).trim();
+
+        if (!playerName) {
+          throw new Error(`${lineNo}行目: プレイヤー名が空です: ${line}`);
+        }
+
+        // 手番のプレイヤーを記録
+        Game.current_player = playerName;
+
+        // 初期手札 S(...)
+        if (playerAction.includes("S(")) {
+          Game.section += 1;
+
+          const reg = playerAction.match(/S\(([0-9ATJQKX]+)\)/);
+          if (!reg) {
+            throw new Error(`${lineNo}行目: S(...) の解析に失敗しました: ${playerAction}`);
+          }
+          const grp = reg[1];
+
+          Game.Players[playerName] = { is_pass: false, hand: [] };
+          const handList = Array.from(grp);
+          moveCards(handList, Game.Tables.deck, Game.Players[playerName].hand, `${lineNo}行目 S(${grp})`);
+
+          pushSnapshot({
+            type: "START",
+            summary: `${playerName} 初期手札 (${handList.length}枚)`,
+            desc: `${playerName} に初期手札 ${handList.length} 枚を配布しました。`,
+            raw: line,
+            tag: "",
+            factorExpr: "",
+            addedCards: { [playerName]: handList }
+          });
+          continue;
+        }
+
+        // プレイヤー未登録チェック
+        if (!Game.Players[playerName]) {
+          throw new Error(`${lineNo}行目: プレイヤー "${playerName}" の初期手札 S(...) が定義されていません。`);
+        }
+
+        // 場流れ判定
+        const playerNames = Object.keys(Game.Players);
+        const passCount = playerNames.reduce(
+          (sum, name) => sum + (Game.Players[name].is_pass ? 1 : 0),
+          0
+        );
+
+        let isTableClear = false;
+        const clearReasons = [];
+
+        if (playerNames.length > 0 && passCount === playerNames.length - 1) {
+          isTableClear = true;
+          clearReasons.push("他プレイヤー全員パス");
+        }
+
+        if (Game.Tables.number_field.length > 0) {
+          const topNum = Game.Tables.number[0];
+          if (topNum === INF) {
+            isTableClear = true;
+            clearReasons.push("INF (ジョーカー1枚出し)");
+          } else if (topNum === GROTHENDIECK_NUM) {
+            isTableClear = true;
+            clearReasons.push("57 (グロタンカット)");
+          }
+        }
+
+        // 素因数場を山札に戻すカードを記録
+        const returnFactorCards = Array.from(
+          Game.Tables.factor_field.join("").replaceAll("*", "").replaceAll("^", "")
+        );
+
+        // Turn・Section 処理
+        Game.turn += 1;
+        Game.section = 0;
+
+        // 手番プレイヤーのパスフラグを解除
+        Game.Players[playerName].is_pass = false;
+
+        // 素因数場のカードを山札へ戻す
+        if (returnFactorCards.length > 0) {
+          moveCards(
+            returnFactorCards,
+            Game.Tables.factor_field,
+            Game.Tables.deck,
+            `${lineNo}行目 ターン開始(素因数場回収)`
+          );
+          currentFactorExpr = "";
+        }
+
+        // 場流れ処理
+        if (isTableClear) {
+          for (const name of playerNames) {
+            Game.Players[name].is_pass = false;
+          }
+          moveCardsFromNumFld(
+            Game.Tables.number_field,
+            Game.Tables.number_field,
+            Game.Tables.deck,
+            true
+          );
+          Game.Tables.number = [];
+        }
+
+        sortCards(Game.Players[playerName].hand);
+
+        let turnStartDesc = `${playerName} のターン開始`;
+        let turnStartSummary = `${playerName} ターン開始`;
+
+        if (isTableClear) {
+          turnStartDesc = `${playerName} のターン開始 — 場流れ（${clearReasons.join("・")}）`;
+          turnStartSummary = `${playerName} 場流れ`;
+        } else if (returnFactorCards.length > 0) {
+          turnStartDesc = `${playerName} のターン開始（素因数場 ${returnFactorCards.length} 枚を山札へ回収）`;
+        }
+
+        pushSnapshot({
+          type: isTableClear ? "CLEAR" : "TURN",
+          summary: turnStartSummary,
+          desc: turnStartDesc,
+          raw: line,
+          tag: "",
+          factorExpr: "",
+          addedCards: {}
+        });
+
+        // 各アクションを順に処理
+        const actions = playerAction.split(",");
+        for (const rawAction of actions) {
+          const action = rawAction.trim();
+          if (!action) continue;
+
+          // Draw: D(...)
+          if (action.includes("D(")) {
+            Game.section = 1;
+            const reg = action.match(/D\(([0-9ATJQKX]+)\)/);
+            if (!reg) {
+              throw new Error(`${lineNo}行目: D(...) の解析に失敗しました: ${action}`);
+            }
+            const grp = reg[1];
+            const drawn = Array.from(grp);
+            moveCards(drawn, Game.Tables.deck, Game.Players[playerName].hand, `${lineNo}行目 ${action}`);
+            sortCards(Game.Players[playerName].hand);
+
+            pushSnapshot({
+              type: "DRAW",
+              summary: `${playerName} ドロー (${grp})`,
+              desc: `${playerName} が山札から ${grp} をドローしました。`,
+              raw: action,
+              tag: "",
+              factorExpr: "",
+              addedCards: { [playerName]: drawn }
+            });
+          }
+          // Move: M(...)
+          else if (action.includes("M(")) {
+            Game.section = 2;
+            const reg = action.match(/M\((.+)\)/);
+            if (!reg) {
+              throw new Error(`${lineNo}行目: M(...) の解析に失敗しました: ${action}`);
+            }
+            const grp = reg[1];
+
+            // パス
+            if (grp === "%") {
+              Game.Players[playerName].is_pass = true;
+              sortCards(Game.Players[playerName].hand);
+
+              pushSnapshot({
+                type: "PASS",
+                summary: `${playerName} パス`,
+                desc: `${playerName} がパスしました。`,
+                raw: action,
+                tag: "",
+                factorExpr: "",
+                addedCards: {}
+              });
+              continue;
+            }
+
+            // 数場・素因数場 と ジョーカー指定を分離
+            const pipeIdx = grp.indexOf("|");
+            const field = pipeIdx >= 0 ? grp.slice(0, pipeIdx) : grp;
+            let jokers = [];
+
+            if (grp.includes("X") && grp !== "X") {
+              if (pipeIdx === -1) {
+                throw new Error(`${lineNo}行目: ジョーカー置換指定 (|X=...) が見つかりません: ${action}`);
+              }
+              jokers = grp
+                .slice(pipeIdx + 1)
+                .replaceAll("X=", "")
+                .split("|")
+                .map((s) => s.trim())
+                .filter((s) => s.length > 0);
+            }
+
+            let numFieldStr = "";
+            let factorFieldStr = "";
+            if (field.includes("=")) {
+              const parts = field.split("=");
+              numFieldStr = parts[0];
+              factorFieldStr = parts.slice(1).join("=");
+            } else {
+              numFieldStr = field;
+              factorFieldStr = "";
+            }
+
+            const playedNum = cards2number(numFieldStr, jokers);
+            Game.Tables.number.unshift(playedNum);
+
+            moveCardsToNumFld(
+              Array.from(numFieldStr),
+              Game.Players[playerName].hand,
+              Game.Tables.number_field,
+              `${lineNo}行目 ${action} (数場)`
+            );
+
+            const factorCards = Array.from(
+              factorFieldStr.replaceAll("*", "").replaceAll("^", "")
+            );
+            if (factorCards.length > 0) {
+              moveCards(
+                factorCards,
+                Game.Players[playerName].hand,
+                Game.Tables.factor_field,
+                `${lineNo}行目 ${action} (素因数場)`
+              );
+              currentFactorExpr = factorFieldStr;
+            }
+
+            let tag = "";
+            let desc = `${playerName} が ${numFieldStr}（${formatBoardNumber(playedNum)}）を出しました。`;
+            let summary = `${playerName} 出し ${formatBoardNumber(playedNum)}`;
+
+            if (factorFieldStr) {
+              desc = `${playerName} が合成数出し ${numFieldStr}=${factorFieldStr}（${formatBoardNumber(playedNum)}）を出しました。`;
+              summary = `${playerName} ${numFieldStr}=${factorFieldStr}`;
+            }
+
+            if (jokers.length > 0) {
+              desc += ` [X=${jokers.join(", ")}]`;
+            }
+
+            if (playedNum === INF) {
+              tag = "INF (ジョーカー1枚出し)";
+              summary = `${playerName} X (INF)`;
+            } else if (playedNum === GROTHENDIECK_NUM) {
+              tag = "57 (グロタンカット)";
+              summary = `${playerName} 57 [GC]`;
+            } else if (playedNum === RAMANUJAN_NUM) {
+              Game.Tables.is_rr = !Game.Tables.is_rr;
+              tag = Game.Tables.is_rr ? "1729(ラマヌジャン革命)" : "1729(ラマヌジャン革命) 解除";
+              summary = `${playerName} 1729 [RR]`;
+              desc += Game.Tables.is_rr
+                ? " ラマヌジャン革命が発動しました！"
+                : " ラマヌジャン革命が解除されました！";
+            }
+
+            sortCards(Game.Players[playerName].hand);
+
+            pushSnapshot({
+              type: "MOVE",
+              summary,
+              desc,
+              raw: action,
+              tag,
+              factorExpr: factorFieldStr ? `${numFieldStr} = ${factorFieldStr}` : "",
+              addedCards: {}
+            });
+          }
+          // Penalty: P(...)
+          else if (action.includes("P(")) {
+            const reg = action.match(/P\(([0-9ATJQKX]*)\)/);
+            if (!reg) {
+              throw new Error(`${lineNo}行目: P(...) の解析に失敗しました: ${action}`);
+            }
+            const grp = reg[1];
+            const penaltyCards = Array.from(grp);
+
+            if (Game.Tables.number_field.length === 0 || Game.Tables.number.length === 0) {
+              throw new Error(`${lineNo}行目: 取り消す場札がない状態で P(...) が指定されました。`);
+            }
+
+            const returnedFromNum = Array.from(Game.Tables.number_field[0]);
+            const returnedFromFactor = Array.from(Game.Tables.factor_field);
+
+            // 手番プレイヤーのパスフラグを設定
+            Game.Players[playerName].is_pass = true;
+
+            // 場の数値を1つ前に戻す
+            Game.Tables.number.shift();
+
+            // 数場のカードを手札に戻す
+            moveCardsFromNumFld(
+              Game.Tables.number_field,
+              Game.Tables.number_field,
+              Game.Players[playerName].hand,
+              false
+            );
+
+            // 素因数場のカードを手札に戻す（pqkns.py の意図通り全カードを安全に戻す）
+            if (returnedFromFactor.length > 0) {
+              moveCards(
+                returnedFromFactor,
+                Game.Tables.factor_field,
+                Game.Players[playerName].hand,
+                `${lineNo}行目 ${action} (素因数場返却)`
+              );
+              currentFactorExpr = "";
+            }
+
+            // ペナルティカードを山札から手札へ移動
+            if (penaltyCards.length > 0) {
+              moveCards(
+                penaltyCards,
+                Game.Tables.deck,
+                Game.Players[playerName].hand,
+                `${lineNo}行目 ${action} (ペナルティ)`
+              );
+            }
+
+            sortCards(Game.Players[playerName].hand);
+
+            pushSnapshot({
+              type: "PENALTY",
+              summary: `${playerName} ペナルティ (${grp || "なし"})`,
+              desc: `${playerName} がペナルティを受けました（場札返却 + 山札から ${grp || "0枚"}）。`,
+              raw: action,
+              tag: "",
+              factorExpr: "",
+              addedCards: {
+                [playerName]: [...returnedFromNum, ...returnedFromFactor, ...penaltyCards]
+              }
+            });
+          }
+          // その他（[R] などの注釈トークンは無視）
+          else {
+            continue;
+          }
+        }
+      }
+
+      return { score, metaList };
+    }
+
+    // =========================================================
+    // UI 描画ロジック
+    // =========================================================
+
+    const state = {
+      score: [],
+      metaList: [],
+      index: 0,
+      useGrouping: false
+    };
+
+    const el = {
+      badgeTurn: document.getElementById("badgeTurn"),
+      badgePlayer: document.getElementById("badgePlayer"),
+      badgeRR: document.getElementById("badgeRR"),
+      badgeCardTotal: document.getElementById("badgeCardTotal"),
+      fileInput: document.getElementById("fileInput"),
+      btnToggleFormat: document.getElementById("btnToggleFormat"),
+      errorBanner: document.getElementById("errorBanner"),
+      eventTypeBadge: document.getElementById("eventTypeBadge"),
+      eventDesc: document.getElementById("eventDesc"),
+      eventTagBadge: document.getElementById("eventTagBadge"),
+      eventRaw: document.getElementById("eventRaw"),
+      tableSurface: document.getElementById("tableSurface"),
+      numFieldCount: document.getElementById("numFieldCount"),
+      topNumberMeta: document.getElementById("topNumberMeta"),
+      topNumberValue: document.getElementById("topNumberValue"),
+      topNumberCards: document.getElementById("topNumberCards"),
+      numberHistory: document.getElementById("numberHistory"),
+      factorFieldCount: document.getElementById("factorFieldCount"),
+      factorExprLabel: document.getElementById("factorExprLabel"),
+      factorFieldCards: document.getElementById("factorFieldCards"),
+      playersCount: document.getElementById("playersCount"),
+      playersGrid: document.getElementById("playersGrid"),
+      deckCount: document.getElementById("deckCount"),
+      deckDist: document.getElementById("deckDist"),
+      cloneMethodBadge: document.getElementById("cloneMethodBadge"),
+      btnFirst: document.getElementById("btnFirst"),
+      btnPrev: document.getElementById("btnPrev"),
+      btnNext: document.getElementById("btnNext"),
+      btnLast: document.getElementById("btnLast"),
+      btnPrevTurn: document.getElementById("btnPrevTurn"),
+      btnNextTurn: document.getElementById("btnNextTurn"),
+      stepSlider: document.getElementById("stepSlider"),
+      stepCounter: document.getElementById("stepCounter"),
+      stepTotalCount: document.getElementById("stepTotalCount"),
+      stepList: document.getElementById("stepList"),
+      kifuInput: document.getElementById("kifuInput"),
+      btnResetSample: document.getElementById("btnResetSample"),
+      btnParse: document.getElementById("btnParse"),
+      stateInspector: document.getElementById("stateInspector"),
+      dropOverlay: document.getElementById("dropOverlay")
+    };
+
+    const CARD_SUB_MAP = {
+      A: "1",
+      2: "2",
+      3: "3",
+      4: "4",
+      5: "5",
+      6: "6",
+      7: "7",
+      8: "8",
+      9: "9",
+      T: "10",
+      J: "11",
+      Q: "12",
+      K: "13",
+      X: "JKR"
+    };
+
+    function createCardElement(rank, options = {}) {
+      const { small = false, added = false } = options;
+      const div = document.createElement("div");
+      div.className = "card";
+      if (small) div.classList.add("sm");
+      if (added) div.classList.add("is-added");
+
+      if (rank === "T" || rank === "J" || rank === "Q" || rank === "K") div.classList.add("is-face");
+      else if (rank === "X") div.classList.add("is-joker");
+
+      const label = document.createElement("div");
+      label.className = "card-label";
+      label.textContent = rank;
+      div.appendChild(label);
+
+      const subText = CARD_SUB_MAP[rank] || "";
+      if (subText) {
+        const sub = document.createElement("div");
+        sub.className = "card-sub";
+        sub.textContent = subText;
+        div.appendChild(sub);
+      }
+
+      return div;
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        el.errorBanner.textContent = "";
+        el.errorBanner.classList.remove("visible");
+      } else {
+        el.errorBanner.textContent = msg;
+        el.errorBanner.classList.add("visible");
+      }
+    }
+
+    /**
+     * 現在位置より前のターン初め（turn >= 1 && section === 0）のスナップショット位置を探す
+     */
+    function findPrevTurnStartIndex(scoreList, currentIndex) {
+      for (let i = currentIndex - 1; i >= 0; i -= 1) {
+        if (scoreList[i].turn >= 1 && scoreList[i].section === 0) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    /**
+     * 現在位置より後のターン初め（turn >= 1 && section === 0）のスナップショット位置を探す
+     */
+    function findNextTurnStartIndex(scoreList, currentIndex) {
+      for (let i = currentIndex + 1; i < scoreList.length; i += 1) {
+        if (scoreList[i].turn >= 1 && scoreList[i].section === 0) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function jumpToPrevTurnStart() {
+      const targetIdx = findPrevTurnStartIndex(state.score, state.index);
+      if (targetIdx === -1) return;
+      state.index = targetIdx;
+      renderCurrentStep();
+    }
+
+    function jumpToNextTurnStart() {
+      const targetIdx = findNextTurnStartIndex(state.score, state.index);
+      if (targetIdx === -1) return;
+      state.index = targetIdx;
+      renderCurrentStep();
+    }
+
+    function countCardsInGame(game) {
+      let total = game.Tables.deck.length + game.Tables.factor_field.length;
+      for (const group of game.Tables.number_field) {
+        total += group.length;
+      }
+      for (const name of Object.keys(game.Players)) {
+        total += game.Players[name].hand.length;
+      }
+      return total;
+    }
+
+    function renderStepList() {
+      el.stepList.innerHTML = "";
+      el.stepTotalCount.textContent = `${state.score.length} 件`;
+
+      state.score.forEach((snap, idx) => {
+        const meta = state.metaList[idx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-item";
+        btn.dataset.index = String(idx);
+
+        const idxSpan = document.createElement("span");
+        idxSpan.className = "step-idx";
+        idxSpan.textContent = `#${idx}`;
+
+        const tsSpan = document.createElement("span");
+        tsSpan.className = "step-ts";
+        tsSpan.textContent = `T${snap.turn}.${snap.section}`;
+
+        const sumSpan = document.createElement("span");
+        sumSpan.className = "step-summary";
+        sumSpan.textContent = meta.summary;
+
+        btn.append(idxSpan, tsSpan, sumSpan);
+        btn.addEventListener("click", () => {
+          state.index = idx;
+          renderCurrentStep();
+        });
+
+        el.stepList.appendChild(btn);
+      });
+    }
+
+    function renderCurrentStep() {
+      if (state.score.length === 0) return;
+
+      const game = state.score[state.index];
+      const meta = state.metaList[state.index];
+      const maxIdx = state.score.length - 1;
+
+      // ヘッダー情報
+      el.badgeTurn.textContent = `Turn ${game.turn} / Sec ${game.section}`;
+      el.badgePlayer.textContent = `手番: ${game.current_player || "-"}`;
+      el.badgeRR.style.display = game.Tables.is_rr ? "inline-flex" : "none";
+
+      const totalCards = countCardsInGame(game);
+      if (totalCards === 54) {
+        el.badgeCardTotal.className = "badge success";
+        el.badgeCardTotal.textContent = `計 ${totalCards} 枚 OK`;
+      } else {
+        el.badgeCardTotal.className = "badge danger";
+        el.badgeCardTotal.textContent = `計 ${totalCards} 枚 (!=54)`;
+      }
+
+      // テーブルの革命演出
+      el.tableSurface.classList.toggle("is-rr", Boolean(game.Tables.is_rr));
+
+      // イベントバー
+      el.eventTypeBadge.textContent = meta.type === "CLEAR" ? "TURN" : meta.type;
+      el.eventTypeBadge.className = "badge mono";
+      if (meta.type === "PENALTY" || meta.type === "PASS") {
+        el.eventTypeBadge.classList.add("danger");
+      } else if (meta.type === "MOVE") {
+        el.eventTypeBadge.classList.add("accent");
+      } else if (meta.type === "DRAW" || meta.type === "START") {
+        el.eventTypeBadge.classList.add("success");
+      }
+
+      el.eventDesc.textContent = meta.desc;
+      if (meta.tag) {
+        el.eventTagBadge.style.display = "inline-flex";
+        el.eventTagBadge.textContent = meta.tag;
+        el.eventTagBadge.className = "badge";
+        if (meta.tag.includes("1729")) el.eventTagBadge.classList.add("purple");
+        else el.eventTagBadge.classList.add("gold");
+      } else {
+        el.eventTagBadge.style.display = "none";
+      }
+
+      if (meta.raw) {
+        el.eventRaw.style.display = "inline-block";
+        el.eventRaw.textContent = meta.raw;
+      } else {
+        el.eventRaw.style.display = "none";
+      }
+
+      // 数場
+      const numFieldGroups = game.Tables.number_field;
+      const numValues = game.Tables.number;
+      const numFieldCardTotal = numFieldGroups.reduce((acc, g) => acc + g.length, 0);
+      el.numFieldCount.textContent = `${numFieldCardTotal} 枚`;
+
+      el.topNumberCards.innerHTML = "";
+      el.numberHistory.innerHTML = "";
+
+      if (numFieldGroups.length === 0) {
+        el.topNumberValue.textContent = "場なし（空）";
+        el.topNumberValue.className = "top-number-value empty";
+        el.topNumberMeta.style.display = "none";
+      } else {
+        const topVal = numValues[0];
+        const cardCnt = numFieldGroups[0].length;
+        const digitText = topVal === INF ? "∞" : topVal.toString(10).length;
+        el.topNumberValue.textContent = formatBoardNumber(topVal, state.useGrouping);
+        el.topNumberValue.className = "top-number-value";
+        el.topNumberMeta.style.display = "inline-flex";
+        el.topNumberMeta.textContent = `${cardCnt}枚 / ${digitText}桁`;
+        el.topNumberMeta.className = "badge mono";
+
+        if (topVal === INF) {
+          el.topNumberValue.classList.add("is-inf");
+        } else if (topVal === GROTHENDIECK_NUM) {
+          el.topNumberValue.classList.add("is-gc");
+        } else if (topVal === RAMANUJAN_NUM) {
+          el.topNumberValue.classList.add("is-rr");
+        }
+
+        for (const c of numFieldGroups[0]) {
+          el.topNumberCards.appendChild(createCardElement(c));
+        }
+
+        // 下に積まれている履歴
+        for (let i = 1; i < numFieldGroups.length; i += 1) {
+          const item = document.createElement("div");
+          item.className = "stack-item";
+
+          const left = document.createElement("div");
+          left.className = "stack-item-left";
+
+          const rank = document.createElement("span");
+          rank.className = "stack-rank";
+          rank.textContent = `-${i}`;
+          left.appendChild(rank);
+
+          const row = document.createElement("div");
+          row.className = "card-row";
+          for (const c of numFieldGroups[i]) {
+            row.appendChild(createCardElement(c, { small: true }));
+          }
+          left.appendChild(row);
+
+          const valSpan = document.createElement("span");
+          valSpan.className = "stack-num";
+          valSpan.textContent = formatBoardNumber(numValues[i], state.useGrouping);
+
+          item.append(left, valSpan);
+          el.numberHistory.appendChild(item);
+        }
+      }
+
+      // 素因数場
+      const factorCards = game.Tables.factor_field;
+      el.factorFieldCount.textContent = `${factorCards.length} 枚`;
+      el.factorFieldCards.innerHTML = "";
+      if (meta.factorExpr) {
+        el.factorExprLabel.style.display = "block";
+        el.factorExprLabel.textContent = meta.factorExpr;
+      } else {
+        el.factorExprLabel.style.display = "none";
+      }
+
+      if (factorCards.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "card-empty";
+        empty.textContent = "カードなし";
+        el.factorFieldCards.appendChild(empty);
+      } else {
+        const exprRaw = meta.factorExprRaw || "";
+        const strippedExpr = exprRaw.replaceAll("*", "").replaceAll("^", "");
+        if (exprRaw && strippedExpr === factorCards.join("")) {
+          for (const ch of exprRaw) {
+            if (ch === "*" || ch === "^") {
+              const op = document.createElement("span");
+              op.className = ch === "^" ? "factor-op is-pow" : "factor-op";
+              op.textContent = ch;
+              el.factorFieldCards.appendChild(op);
+            } else {
+              el.factorFieldCards.appendChild(createCardElement(ch));
+            }
+          }
+        } else {
+          for (const c of factorCards) {
+            el.factorFieldCards.appendChild(createCardElement(c));
+          }
+        }
+      }
+
+      // プレイヤーエリア
+      const playerNames = Object.keys(game.Players);
+      el.playersCount.textContent = `${playerNames.length} 人`;
+      el.playersGrid.innerHTML = "";
+
+      if (playerNames.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "card-empty";
+        empty.textContent = "まだプレイヤーに手札が配られていません。";
+        el.playersGrid.appendChild(empty);
+      } else {
+        for (const name of playerNames) {
+          const p = game.Players[name];
+          const isCurrent = game.current_player === name;
+          const isWin = game.turn > 0 && p.hand.length === 0;
+
+          const card = document.createElement("div");
+          card.className = "player-card";
+          if (isCurrent) card.classList.add("is-current");
+          if (p.is_pass) card.classList.add("is-pass");
+          if (isWin) card.classList.add("is-win");
+
+          const head = document.createElement("div");
+          head.className = "player-head";
+
+          const pName = document.createElement("div");
+          pName.className = "player-name";
+
+          const avatar = document.createElement("div");
+          avatar.className = "player-avatar";
+          avatar.textContent = Array.from(name)[0] || "?";
+
+          const text = document.createElement("span");
+          text.textContent = name;
+
+          pName.append(avatar, text);
+
+          const badges = document.createElement("div");
+          badges.className = "player-badges";
+
+          if (isWin) {
+            const bWin = document.createElement("span");
+            bWin.className = "badge gold";
+            bWin.textContent = "上がり";
+            badges.appendChild(bWin);
+          }
+          if (isCurrent) {
+            const bCur = document.createElement("span");
+            bCur.className = "badge accent";
+            bCur.textContent = "手番";
+            badges.appendChild(bCur);
+          }
+          if (p.is_pass) {
+            const bPass = document.createElement("span");
+            bPass.className = "badge danger";
+            bPass.textContent = "PASS";
+            badges.appendChild(bPass);
+          }
+
+          const bCount = document.createElement("span");
+          bCount.className = "badge mono";
+          bCount.textContent = `${p.hand.length} 枚`;
+          badges.appendChild(bCount);
+
+          head.append(pName, badges);
+
+          const handRow = document.createElement("div");
+          handRow.className = "card-row";
+
+          if (p.hand.length === 0) {
+            const empty = document.createElement("span");
+            empty.className = "card-empty";
+            empty.textContent = "手札 0 枚";
+            handRow.appendChild(empty);
+          } else {
+            // 直前ステップで追加された枚数分だけハイライトする
+            const addedBudget = {};
+            const addedList = (meta.addedCards && meta.addedCards[name]) || [];
+            for (const c of addedList) {
+              addedBudget[c] = (addedBudget[c] || 0) + 1;
+            }
+            for (const c of p.hand) {
+              let isAdded = false;
+              if (addedBudget[c] > 0) {
+                isAdded = true;
+                addedBudget[c] -= 1;
+              }
+              handRow.appendChild(createCardElement(c, { added: isAdded }));
+            }
+          }
+
+          card.append(head, handRow);
+          el.playersGrid.appendChild(card);
+        }
+      }
+
+      // 山札の残り枚数分布
+      const deck = game.Tables.deck;
+      el.deckCount.textContent = `残り ${deck.length} 枚`;
+      const counts = {};
+      for (const r of SORT_ORDER) counts[r] = 0;
+      for (const c of deck) counts[c] = (counts[c] || 0) + 1;
+
+      el.deckDist.innerHTML = "";
+      for (const r of SORT_ORDER) {
+        const cnt = counts[r] || 0;
+        const maxCnt = r === "X" ? 2 : 4;
+
+        const cell = document.createElement("div");
+        cell.className = "dist-cell";
+        if (cnt === 0) cell.classList.add("zero");
+        if (r === "X") cell.classList.add("is-joker");
+
+        const rankEl = document.createElement("div");
+        rankEl.className = "dist-rank";
+        rankEl.textContent = r;
+
+        const cntEl = document.createElement("div");
+        cntEl.className = "dist-count";
+        cntEl.textContent = String(cnt);
+
+        const pips = document.createElement("div");
+        pips.className = "dist-pips";
+        for (let i = 0; i < maxCnt; i += 1) {
+          const pip = document.createElement("span");
+          pip.className = i < cnt ? "pip on" : "pip";
+          pips.appendChild(pip);
+        }
+
+        cell.append(rankEl, cntEl, pips);
+        el.deckDist.appendChild(cell);
+      }
+
+      // スライダー・ボタン状態
+      el.stepSlider.max = String(maxIdx);
+      el.stepSlider.value = String(state.index);
+      el.stepCounter.textContent = `${state.index} / ${maxIdx}`;
+      el.btnFirst.disabled = state.index === 0;
+      el.btnPrev.disabled = state.index === 0;
+      el.btnNext.disabled = state.index === maxIdx;
+      el.btnLast.disabled = state.index === maxIdx;
+
+      const prevTurnIdx = findPrevTurnStartIndex(state.score, state.index);
+      const nextTurnIdx = findNextTurnStartIndex(state.score, state.index);
+      el.btnPrevTurn.disabled = prevTurnIdx === -1;
+      el.btnNextTurn.disabled = nextTurnIdx === -1;
+      el.btnPrevTurn.title =
+        prevTurnIdx === -1
+          ? "これより前のターン初め (Tn.0) はありません"
+          : `T${state.score[prevTurnIdx].turn}.0 (#${prevTurnIdx}) へ戻る (Shift+←)`;
+      el.btnNextTurn.title =
+        nextTurnIdx === -1
+          ? "これより後のターン初め (Tn.0) はありません"
+          : `T${state.score[nextTurnIdx].turn}.0 (#${nextTurnIdx}) へ進む (Shift+→)`;
+
+      // ステップ履歴ハイライトとスクロール
+      const items = el.stepList.querySelectorAll(".step-item");
+      items.forEach((node) => {
+        const isActive = Number(node.dataset.index) === state.index;
+        node.classList.toggle("active", isActive);
+        if (isActive) {
+          node.scrollIntoView({ block: "nearest" });
+        }
+      });
+
+      // 生データインスペクタ
+      el.stateInspector.textContent = formatGameState(game);
+    }
+
+    function loadAndParse(text, keepIndex = false) {
+      try {
+        const { score, metaList } = parseKifu(text);
+        state.score = score;
+        state.metaList = metaList;
+        state.index = keepIndex
+          ? Math.min(state.index, score.length - 1)
+          : 0;
+        showError("");
+        renderStepList();
+        renderCurrentStep();
+      } catch (err) {
+        showError(`棋譜の解析中にエラーが発生しました:\n${err.message}`);
+      }
+    }
+
+    // =========================================================
+    // イベント登録
+    // =========================================================
+
+    el.cloneMethodBadge.textContent = HAS_STRUCTURED_CLONE
+      ? "structuredClone"
+      : "fallbackClone";
+
+    el.btnFirst.addEventListener("click", () => {
+      state.index = 0;
+      renderCurrentStep();
+    });
+
+    el.btnPrev.addEventListener("click", () => {
+      if (state.index > 0) {
+        state.index -= 1;
+        renderCurrentStep();
+      }
+    });
+
+    el.btnNext.addEventListener("click", () => {
+      if (state.index < state.score.length - 1) {
+        state.index += 1;
+        renderCurrentStep();
+      }
+    });
+
+    el.btnLast.addEventListener("click", () => {
+      state.index = Math.max(0, state.score.length - 1);
+      renderCurrentStep();
+    });
+
+    el.btnPrevTurn.addEventListener("click", () => {
+      jumpToPrevTurnStart();
+    });
+
+    el.btnNextTurn.addEventListener("click", () => {
+      jumpToNextTurnStart();
+    });
+
+    el.stepSlider.addEventListener("input", () => {
+      state.index = Number(el.stepSlider.value);
+      renderCurrentStep();
+    });
+
+    el.btnToggleFormat.addEventListener("click", () => {
+      state.useGrouping = !state.useGrouping;
+      el.btnToggleFormat.textContent = `数値区切り: ${state.useGrouping ? "ON" : "OFF"}`;
+      renderCurrentStep();
+    });
+
+    el.btnParse.addEventListener("click", () => {
+      loadAndParse(el.kifuInput.value, false);
+    });
+
+    el.btnResetSample.addEventListener("click", () => {
+      el.kifuInput.value = SAMPLE_KIFU;
+      loadAndParse(SAMPLE_KIFU, false);
+    });
+
+    el.fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      el.kifuInput.value = text;
+      loadAndParse(text, false);
+      el.fileInput.value = "";
+    });
+
+    // ドラッグ & ドロップ読み込み
+    let dragCounter = 0;
+    window.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      dragCounter += 1;
+      el.dropOverlay.classList.add("visible");
+    });
+    window.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+    window.addEventListener("dragleave", () => {
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) el.dropOverlay.classList.remove("visible");
+    });
+    window.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      el.dropOverlay.classList.remove("visible");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      const text = await file.text();
+      el.kifuInput.value = text;
+      loadAndParse(text, false);
+    });
+
+    // タブ切替
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        document.querySelectorAll(".tab-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === `pane-${target}`);
+        });
+      });
+    });
+
+    // キーボードショートカット（テキストエリア入力中は無効）
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          jumpToPrevTurnStart();
+        } else if (state.index > 0) {
+          state.index -= 1;
+          renderCurrentStep();
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          jumpToNextTurnStart();
+        } else if (state.index < state.score.length - 1) {
+          state.index += 1;
+          renderCurrentStep();
+        }
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        state.index = 0;
+        renderCurrentStep();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        state.index = Math.max(0, state.score.length - 1);
+        renderCurrentStep();
+      }
+    });
+
+    // 初期起動
+    el.kifuInput.value = SAMPLE_KIFU;
+    loadAndParse(SAMPLE_KIFU, false);
+  </script>
+</body>
+</html>
